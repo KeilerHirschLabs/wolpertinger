@@ -34,6 +34,7 @@ jobs:
         run: |
           Push-Location kernel
           alr build --validation
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Pop-Location
 
       - name: Ada runtime tests
@@ -41,7 +42,9 @@ jobs:
         run: |
           Push-Location kernel/tests
           alr build --validation
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           alr run
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Pop-Location
 
       - name: SPARK proof
@@ -49,13 +52,19 @@ jobs:
         run: |
           Push-Location kernel/proof
           alr exec -- gnatprove -P wolpertinger_kernel_proof.gpr --level=2 --report=all --checks-as-errors=on
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Pop-Location
 
       - name: .NET build and tests
         shell: pwsh
         run: |
           dotnet restore WOLPERTINGER.slnx
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           dotnet build WOLPERTINGER.slnx -c Release --no-restore
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           dotnet test WOLPERTINGER.slnx -c Release --no-build
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           git diff --check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           git diff --exit-code
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
